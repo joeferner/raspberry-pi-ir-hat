@@ -31,3 +31,26 @@
 - [ ] **J5/J6 jumper blocks only support one wiring.** Standard jumpers only connect straight across (tip = power, ring = signal, sleeve = GND); other pinouts need jumper wires.
   - Either hard-wire one pinout, or use solder jumpers / a 3×3 matrix if several are really needed.
 - [ ] **No HAT ID EEPROM** (ID_SD/ID_SC, pins 27/28, unconnected). Doesn't matter for bare-metal firmware, but required to be a spec "HAT". Optional.
+
+## Mechanical (for the 3D-printed case)
+
+Found while modelling the board, Pi 3B+ and a lid-mounted 30mm fan in SolidCraft ([cad/pi-ir-assembly.sc](../cad/pi-ir-assembly.sc)). Coordinates below are in Pi coordinates: Pi corner at the origin, SD-card end at X=0, GPIO header along Y=56, Pi underside at Z=0. The HAT's underside is at Z=12.5.
+
+- [ ] **Add a fan header.** The fan sits in the lid, so the cable has to reach the board with the lid lifted off.
+  - 2-pin 5V/GND connector (JST-PH or 2.54mm), near the edge under the fan so the cable stays short.
+  - Optional: a low-side MOSFET from a free GPIO (GPIO22/24/27) so firmware can switch or PWM the fan; same parts as the Q1 stage.
+- [ ] **Jacks sit too far back from the case wall.** The jack fronts are flush with the board edge at X=0, but the Pi's microSD card sticks out to X=-2.4. Allowing clearance plus a 2mm wall puts the outer wall face around X=-5, so a molded plug's overmold hits the wall before the plug seats.
+  - Extend the board edge at the jack end and/or let the jack noses overhang it so the jack fronts land at the outer wall face (~5mm past the Pi edge).
+  - Alternative: panel-mount jacks with a nut on the wall, wired to the board.
+- [ ] **Status LEDs can't be seen inside the case.** D1/D2 are in the middle of the board (around X 43–47, Y 43–45).
+  - Move them to the jack edge, next to their jacks, as right-angle (side-view) LEDs so they shine through holes in the wall; or leave room for light pipes.
+- [ ] **Jumper headers set the case height.** J5/J6 (2×3 male headers) are the tallest parts on the board, 8.6mm above the HAT (top at Z≈22.6). The lid fan has to clear them, so they add ~8mm to the case height.
+  - Replace them with solder jumpers, or hard-wire the pinout (see the J5/J6 item above). The tallest parts would then be C6/C7 (5.3mm), or SOICs (~1.75mm) once those are swapped for ceramics (see the burden-resistor item).
+- [ ] **Keep a clear zone under the fan.** Choose a 30×30mm area for the lid fan (24mm hole spacing, 29.4mm opening) and keep tall parts out of it.
+- [ ] **The HAT blocks airflow to the Pi's SoC.** The HAT covers the SoC, so a lid fan only cools the HAT.
+  - Add a cutout or slots in the HAT over the SoC (position from the official Pi 3B+ mechanical drawing), under the fan zone.
+- [ ] **Mounting holes for the case.** On top of the HAT-outline item above: four M2.5 holes on the Pi's 58×49mm pattern (holes at X 3.5/61.5, Y 3.5/52.5), with a ~6mm copper/part keepout, so case screws clamp the Pi and HAT on standoffs.
+- [ ] **Make KiCad's STEP export match the real board.**
+  - P1 uses a male pin-header model on top; the real board has a female 2×20 socket underneath. Use a PinSocket_2x20 model on the bottom side.
+  - The custom jack footprint (`54-00174_TEN`) has no 3D model. Add one, or at least a box with the real height (the case model uses a guessed 6mm, `jack_h`).
+  - 3D model paths use `${KICAD8_3DMODEL_DIR}`, which KiCad 10 doesn't define, so the export comes out with no parts. Update them to the current library variable.
