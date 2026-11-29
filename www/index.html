@@ -48,6 +48,9 @@
         <label>MQTT port <input name="mqtt_port" inputmode="numeric" placeholder="1883"></label>
         <label>Discovery prefix <input name="mqtt_discovery_prefix" placeholder="homeassistant"></label>
         <label>Device name in Home Assistant <input name="mqtt_device_name" placeholder="IR receiver" autocomplete="off"></label>
+        <label>Syslog host <input name="syslog_host" placeholder="leave empty to keep the log on the board" autocomplete="off"></label>
+        <label>Syslog port <input name="syslog_port" inputmode="numeric" placeholder="514"></label>
+        <label>Syslog level <select name="syslog_level"><option value="info">info (everything)</option><option value="warning">warning</option><option value="error">error</option><option value="crit">crit</option></select></label>
         <label>Publish every Nth repeat while volume is held <input name="ir_hold_repeat_every" inputmode="numeric" placeholder="3"></label>
         <div class="row">
           <button type="submit">Save</button>

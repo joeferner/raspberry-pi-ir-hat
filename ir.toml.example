@@ -27,6 +27,17 @@ port = 31884
 # the hostname). Default "IR receiver".
 device_name = "Basement IR receiver"
 
+# Where the console log is sent, over UDP syslog (RFC 5424), from boot on.
+# Leave the table out and the log stays on the board (GET /api/v1/log and
+# the serial console have it either way). An IPv4 address, or a name your
+# router's DNS serves: Grafana Alloy in front of Loki, on `home`.
+[syslog]
+host = "192.168.68.21"
+port = 31514
+# Lines less serious than this are not sent: crit, error, warning or info.
+# Default "info", which is everything.
+#level = "info"
+
 [ir]
 # While volume up or down is held, publish every Nth NEC repeat frame (one
 # arrives about every 108 ms). 3 matches the ramp speed Node-RED had.

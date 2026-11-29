@@ -75,11 +75,11 @@ const MTU: usize = rpi_hal_embassy::ethernet::MTU;
 const RX_QUEUE: usize = 4;
 const TX_QUEUE: usize = 4;
 
-/// Sockets: the web pool, MQTT's TCP socket, mDNS's UDP socket, DNS (for the
-/// broker's name), DHCP, and one spare. Too few shows up as a web server
+/// Sockets: the web pool, MQTT's TCP socket, mDNS's and syslog's UDP
+/// sockets, DNS (for the broker's name), DHCP, and one spare. Too few shows up as a web server
 /// panic inside `embassy-net` or a "could not be sent", neither of which
 /// looks like a socket count.
-const SOCKETS: usize = web::POOL_SIZE + 5;
+const SOCKETS: usize = web::POOL_SIZE + 6;
 
 /// Longest hostname `embassy-net` puts in DHCP option 12.
 const DHCP_HOSTNAME_MAX: usize = 32;
@@ -221,6 +221,10 @@ fn load_settings(text: &'static [u8]) -> config::Config<'static> {
         Some(mqtt) => logln!("config: mqtt {}:{}", mqtt.host, mqtt.port),
         None => logln!("config: no [mqtt] table; Home Assistant will not see this board"),
     }
+    match settings.syslog {
+        Some(syslog) => logln!("config: syslog {}:{}", syslog.host, syslog.port),
+        None => logln!("config: no [syslog] table; the log stays on this board"),
+    }
     logln!(
         "config: held volume publishes every {} repeats",
         settings.ir.hold_repeat_every
@@ -283,6 +287,10 @@ fn start(
         spawner.spawn(web::reboot_task().unwrap());
         if let Some(mqtt) = settings.mqtt {
             spawner.spawn(mqtt::mqtt_task(stack, mqtt, settings.hostname, mac).unwrap());
+        }
+        match settings.syslog {
+            Some(syslog) => spawner.spawn(syslog_task(stack, syslog, settings.hostname).unwrap()),
+            None => rpi_kickstart::syslog::disable(),
         }
     };
 
@@ -411,6 +419,17 @@ fn hostname() -> &'static str {
 #[embassy_executor::task]
 async fn mdns_task(stack: Stack<'static>) -> ! {
     rpi_kickstart::mdns::run(stack, hostname).await
+}
+
+/// Sends the console to the `[syslog]` collector. It has queued every line
+/// since boot, so the bring-up goes out once DHCP has an address.
+#[embassy_executor::task]
+async fn syslog_task(
+    stack: Stack<'static>,
+    config: rpi_kickstart::syslog::SyslogConfig<'static>,
+    hostname: &'static str,
+) -> ! {
+    rpi_kickstart::syslog::run(stack, &config, hostname, env!("CARGO_PKG_NAME")).await
 }
 
 #[embassy_executor::task]

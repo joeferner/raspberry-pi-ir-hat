@@ -52,6 +52,7 @@ rpi-kickstart = { version = "0.5.0", default-features = false, features = [
     "ota",
     "mdns",
     "mqtt",
+    "syslog",
     "net",
     "ethernet",
 ] }
@@ -96,19 +97,16 @@ infrared = { version = "0.14.2", default-features = false, features = ["nec"] }
 # handler and driving the HAT's polarity pins.
 embedded-hal = { version = "1.0.0", default-features = false }
 
-# rpi-kickstart's `mqtt` feature is on its `kickstart-mqtt` branch, not yet
-# pushed or merged, so every rpi-hal crate comes from a local checkout of
-# that branch next to this repo. All four are patched together so the graph
-# holds exactly one rpi-hal. Once the branch is merged, go back to
-#
-#   rpi-hal = { git = "https://github.com/joeferner/rpi-hal", branch = "main" }
-#
-# (and the same for the other three), or drop the table at the next release.
+# rpi-kickstart's `mqtt` and `syslog` features, and its console severity
+# macros, are on rpi-hal's main but not in a release yet, so every rpi-hal
+# crate comes from git. All four are patched together so the graph holds
+# exactly one rpi-hal; Cargo.lock pins the commit (`cargo update -p
+# rpi-kickstart` moves it). Drop the table once a release has them.
 [patch.crates-io]
-rpi-hal = { path = "../raspberry-pi-bare-metal/rpi-hal/hal" }
-rpi-hal-embassy = { path = "../raspberry-pi-bare-metal/rpi-hal/embassy" }
-rpi-kickstart = { path = "../raspberry-pi-bare-metal/rpi-hal/kickstart" }
-rpi-loader-ota = { path = "../raspberry-pi-bare-metal/rpi-hal/loader/ota" }
+rpi-hal = { git = "https://github.com/joeferner/rpi-hal", branch = "main" }
+rpi-hal-embassy = { git = "https://github.com/joeferner/rpi-hal", branch = "main" }
+rpi-kickstart = { git = "https://github.com/joeferner/rpi-hal", branch = "main" }
+rpi-loader-ota = { git = "https://github.com/joeferner/rpi-hal", branch = "main" }
 
 # There is no unwinder on bare metal.
 [profile.dev]
