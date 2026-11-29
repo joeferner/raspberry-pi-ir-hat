@@ -1,17 +1,119 @@
 [package]
-name = "raspberry-pi-ir-hat-network-bridge"
-version = "0.1.0"
-edition = "2021"
+name = "raspberry-pi-ir-hat"
+version = "0.2.0"
+edition = "2024"
+description = "Bare-metal Raspberry Pi 3B+ firmware for the IR HAT: decodes a remote's NEC frames and reports button presses to Home Assistant over MQTT, built on rpi-hal"
+publish = false
+
+[workspace]
+members = [".", "ir-remote"]
 
 [dependencies]
-anyhow = "1.0.89"
-log = "0.4.22"
-log4rs = "1.3.0"
-nix = {version = "0.29.0", features = ["ioctl", "fs"]}
-num-derive = "0.4.2"
-num-traits = "0.2.19"
-rppal = "0.19.0"
-rumqttc = "0.24.0"
-serde = "1.0.210"
-serde_json = "1.0.128"
-tokio = { version = "1.40.0", features = ["full"] }
+# The remote: its buttons, the NEC table, and which frames of a press get
+# published. A separate crate with no hardware dependencies so it can be
+# unit-tested on the host (`make test`), which this firmware crate cannot be.
+ir-remote = { path = "ir-remote" }
+
+# The SoC. `bcm2837` is the Pi 3B+'s peripheral map (BCM2837B0). `async`
+# gives the DWC2 USB host its interrupt-driven transfers, which the LAN7800
+# is driven with. `resident-fat` is the SD card's filesystem. `fault-report`
+# turns a data abort into a console line instead of a silent park.
+rpi-hal = { version = "0.11.0", default-features = false, features = [
+    "bcm2837",
+    "rt",
+    "mmu",
+    "async",
+    "resident-fat",
+    "fault-report",
+] }
+# The embassy time driver and executor, and the `embassy-net` adapter over
+# the USB Ethernet chip (`embassy-net-driver`, which also turns on USB in
+# the interrupt dispatch). Not `irq-dispatch`: this board has an interrupt
+# source of its own (the IR receiver's GPIO edges), so `main` defines
+# `__irq_handler` and calls `rpi_hal_embassy::irq::dispatch` from it.
+rpi-hal-embassy = { version = "0.11.0", default-features = false, features = [
+    "bcm2837",
+    "embassy-net-driver",
+] }
+# The bring-up every board does: console, heap, the card and its settings
+# file, Ethernet discovery, the web server with OTA, and mDNS. `console-ring`
+# keeps the console in RAM for `GET /api/v1/log`, since nothing is usually
+# on the UART. `mqtt` is the Home Assistant session (shared with the Epson
+# bridge). No `wifi`: the 3B+ has a radio, but this board uses Ethernet.
+rpi-kickstart = { version = "0.5.0", default-features = false, features = [
+    "console",
+    "console-ring",
+    "heap",
+    "entropy",
+    "config",
+    "storage",
+    "site",
+    "web",
+    "ota",
+    "mdns",
+    "mqtt",
+    "net",
+    "ethernet",
+] }
+# The OTA bundle format the web upload accepts.
+rpi-loader-ota = { version = "0.3", default-features = false, features = [
+    "apply",
+] }
+
+embassy-executor = "0.10.0"
+embassy-time = { version = "0.5.1", default-features = false }
+embassy-sync = "0.7"
+embassy-futures = { version = "0.1", default-features = false }
+embassy-net = { version = "0.9.1", default-features = false, features = [
+    "dhcpv4",
+    "dhcpv4-hostname",
+    "dns",
+    "medium-ethernet",
+    "proto-ipv4",
+    "tcp",
+    "udp",
+    "multicast",
+    "auto-icmp-echo-reply",
+] }
+picoserve = { version = "0.19", default-features = false, features = [
+    "embassy",
+    "json",
+] }
+serde = { version = "1", default-features = false, features = [
+    "alloc",
+    "derive",
+] }
+heapless = { version = "0.9", default-features = false, features = ["serde"] }
+resident-fat = { version = "0.3.0", default-features = false, features = [
+    "mbr",
+] }
+critical-section = { version = "1.2.0", default-features = false }
+static_cell = "2.1.1"
+# NEC framing for the IR receiver. The manual event-driven receiver is used
+# (no embedded-hal pin, plain `u32` microseconds), so only `nec` is needed.
+infrared = { version = "0.14.2", default-features = false, features = ["nec"] }
+# The `digital` traits, for reading the IR pin's level in the interrupt
+# handler and driving the HAT's polarity pins.
+embedded-hal = { version = "1.0.0", default-features = false }
+
+# rpi-kickstart's `mqtt` feature is on its `kickstart-mqtt` branch, not yet
+# pushed or merged, so every rpi-hal crate comes from a local checkout of
+# that branch next to this repo. All four are patched together so the graph
+# holds exactly one rpi-hal. Once the branch is merged, go back to
+#
+#   rpi-hal = { git = "https://github.com/joeferner/rpi-hal", branch = "main" }
+#
+# (and the same for the other three), or drop the table at the next release.
+[patch.crates-io]
+rpi-hal = { path = "../raspberry-pi-bare-metal/rpi-hal/hal" }
+rpi-hal-embassy = { path = "../raspberry-pi-bare-metal/rpi-hal/embassy" }
+rpi-kickstart = { path = "../raspberry-pi-bare-metal/rpi-hal/kickstart" }
+rpi-loader-ota = { path = "../raspberry-pi-bare-metal/rpi-hal/loader/ota" }
+
+# There is no unwinder on bare metal.
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+debug = true

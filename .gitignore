@@ -1,1 +1,12 @@
-target/
+/target
+
+# Raspberry Pi's boot firmware, fetched by `make firmware` and checked against
+# firmware.sha256 (which is checked in).
+/vendor
+
+# The live settings for this board. Copy ir.toml.example to ir.toml;
+# `make sdcard` prefers it over the example.
+/ir.toml
+
+# Local checkouts of the reference projects.
+tmp/

@@ -1,31 +1,19 @@
 {
     "cSpell.words": [
-        "Appender",
-        "clike",
+        "automations",
+        "binutils",
+        "clippy",
         "Denon",
-        "DEVNAME",
-        "fcntl",
+        "embassy",
         "gpio",
-        "Imon",
-        "libc",
-        "Lirc",
-        "lircs",
-        "Mcir",
+        "homeassistant",
+        "IRHT",
+        "kickstart",
+        "mdns",
         "Mqtt",
-        "Necx",
-        "Rcmm",
-        "RDONLY",
-        "rppal",
-        "rumqttc",
-        "Sanyo",
-        "uevent",
-        "unistd",
-        "unportable"
-    ],
-    "remote.SSH.defaultExtensions": [
-        "streetsidesoftware.code-spell-checker",
-        "timonwong.shellcheck",
-        "rust-lang.rust-analyzer",
-        "smulyono.reveal"
+        "picoserve",
+        "rumqttd",
+        "sdcard",
+        "UART"
     ]
 }

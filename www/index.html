@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IR Receiver</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>IR Receiver</h1>
+    <span id="link" class="pill">…</span>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Last presses</h2>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr><th>Button</th><th>Address</th><th>Command</th><th>Repeats</th><th>When</th></tr>
+          </thead>
+          <tbody id="presses">
+            <tr><td colspan="5" class="unknown">Nothing received yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Buttons not in the RCA table show as unknown, with the NEC address and command to map them by.</p>
+    </section>
+
+    <section class="card">
+      <h2>Board</h2>
+      <dl>
+        <dt>Version</dt><dd id="version">…</dd>
+        <dt>Uptime</dt><dd id="uptime">…</dd>
+        <dt>Home Assistant (MQTT)</dt><dd id="mqtt">…</dd>
+        <dt>Presses published</dt><dd id="published">…</dd>
+        <dt>Presses dropped</dt><dd id="dropped">…</dd>
+        <dt>Held volume</dt><dd id="hold">…</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Settings</h2>
+      <form id="settings">
+        <label>Hostname <input name="hostname" autocomplete="off"></label>
+        <label>MQTT host <input name="mqtt_host" placeholder="leave empty to publish nothing" autocomplete="off"></label>
+        <label>MQTT port <input name="mqtt_port" inputmode="numeric" placeholder="1883"></label>
+        <label>Discovery prefix <input name="mqtt_discovery_prefix" placeholder="homeassistant"></label>
+        <label>Device name in Home Assistant <input name="mqtt_device_name" placeholder="IR receiver" autocomplete="off"></label>
+        <label>Publish every Nth repeat while volume is held <input name="ir_hold_repeat_every" inputmode="numeric" placeholder="3"></label>
+        <div class="row">
+          <button type="submit">Save</button>
+          <button type="button" id="restart">Restart</button>
+        </div>
+        <p id="settings-note" class="note"></p>
+      </form>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

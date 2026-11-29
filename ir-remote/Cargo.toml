@@ -1,0 +1,8 @@
+[package]
+name = "ir-remote"
+version = "0.2.0"
+edition = "2024"
+description = "The RCA remote's buttons and which NEC frames of a press are reported, with no hardware dependencies so it tests on the host"
+publish = false
+
+[dependencies]

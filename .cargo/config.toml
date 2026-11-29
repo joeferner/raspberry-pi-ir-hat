@@ -1,0 +1,12 @@
+# Plain `cargo build` targets the board rather than the host. The ir-remote
+# crate's tests run on the host with an explicit `--target` (`make test`).
+[build]
+target = "aarch64-unknown-none-softfloat"
+
+# The linker script comes from rpi-hal, published on the linker search path
+# as `rpi-link.x`, linking at 0x80000 for a 64-bit kernel8.img.
+#
+# Ignored outright if a `RUSTFLAGS` environment variable is set, and the
+# symptom is `undefined symbol: __bss_end`.
+[target.aarch64-unknown-none-softfloat]
+rustflags = ["-C", "link-arg=-Trpi-link.x"]

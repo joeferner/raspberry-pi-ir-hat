@@ -1,3 +1,0 @@
-[submodule "firmware/libs/STM32CubeG0"]
-	path = firmware/libs/STM32CubeG0
-	url = git@github.com:STMicroelectronics/STM32CubeG0.git

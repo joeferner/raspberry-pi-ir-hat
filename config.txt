@@ -1,0 +1,6 @@
+# Start the ARM cores in AArch64, so the firmware loads kernel8.img. Not
+# redundant: a card that once held a 32-bit kernel may say otherwise.
+arm_64bit=1
+# The PL011 console's divisors assume a 48 MHz reference clock.
+init_uart_clock=48000000
+disable_splash=1

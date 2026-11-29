@@ -1,0 +1,34 @@
+# Settings for the IR receiver board. Copy to ir.toml (git-ignored);
+# `make sdcard` puts it on the card as /ir.toml. The settings page edits the
+# same file, and every change takes effect at the next boot.
+#
+# A value that is wrong is reported on the console with its line and column,
+# and the board runs on defaults: the web page still works, MQTT does not.
+
+# The name the board answers to as <hostname>.local, and puts in its DHCP
+# request. Letters, digits and hyphens. Default: "basement-ir".
+hostname = "basement-ir"
+
+# The MQTT broker Home Assistant reads. Leave the table out and nothing is
+# published; the web page still shows what the remote sends.
+[mqtt]
+# An IPv4 address, or a name your router's DNS serves. Not a .local name:
+# the board resolves names through DNS, not mDNS. The same broker as the
+# Epson bridge's epson.toml: the k8s node, `home`.
+host = "192.168.68.20"
+# A port the broker serves MQTT 5 on. rumqttd serves 3.1.1 and 5 on separate
+# listeners and silently drops a version 5 client on the 3.1.1 one; in the
+# home cluster the v5 NodePort is 31884.
+port = 31884
+# Must match Home Assistant's MQTT discovery prefix. Default "homeassistant".
+#discovery_prefix = "homeassistant"
+# The device's name in Home Assistant. Up to 64 characters. Changing it
+# renames the device, not its entities (event.basement_ir_remote comes from
+# the hostname). Default "IR receiver".
+device_name = "Basement IR receiver"
+
+[ir]
+# While volume up or down is held, publish every Nth NEC repeat frame (one
+# arrives about every 108 ms). 3 matches the ramp speed Node-RED had.
+# 1 to 100. Default 3.
+#hold_repeat_every = 3

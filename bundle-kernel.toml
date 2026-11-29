@@ -1,0 +1,8 @@
+# The kernel alone, for `make bundle-kernel`.
+magic = "IRHT"
+name = "ir-kernel"
+max_entries = 32
+
+[kernel]
+source = "target/kernel8.img"
+dest = "KERNEL8.IMG"

@@ -1,0 +1,34 @@
+# The OTA bundle `make bundle` builds: everything on the card except the
+# settings file, which stays as the board has it. `magic` must match
+# `web::OTA_FORMAT`, or the board refuses the upload.
+magic = "IRHT"
+name = "ir"
+max_entries = 32
+
+[kernel]
+source = "target/kernel8.img"
+dest = "KERNEL8.IMG"
+
+[[files]]
+source = "www"
+dest = "WWW"
+
+[[files]]
+source = "vendor/bootcode.bin"
+dest = "BOOTCODE.BIN"
+role = "firmware"
+
+[[files]]
+source = "vendor/start.elf"
+dest = "START.ELF"
+role = "firmware"
+
+[[files]]
+source = "vendor/fixup.dat"
+dest = "FIXUP.DAT"
+role = "firmware"
+
+[[files]]
+source = "config.txt"
+dest = "CONFIG.TXT"
+role = "config"
