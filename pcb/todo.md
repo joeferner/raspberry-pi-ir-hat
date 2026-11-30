@@ -15,6 +15,7 @@
   - Feed the emitter from 5V through ~33–47Ω (≈70–100mA at the 38kHz carrier's low duty cycle) and widen that trace.
   - Make it fail-safe: a polarity pin left high must not hold the LED on continuously (dropping the XOR from the TX path does this).
   - Add a 100k pulldown from Q1's gate to GND.
+- [ ] label ports and jumpers
 
 ## Circuit improvements
 

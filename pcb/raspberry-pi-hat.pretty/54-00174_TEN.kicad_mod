@@ -605,4 +605,15 @@
 		(remove_unused_layers no)
 		(uuid "02f0d20d-52ca-4b45-ad98-7703ec00a560")
 	)
+	(model "${KIPRJMOD}/raspberry-pi-hat.3dshapes/54-00174_TEN.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
 )
