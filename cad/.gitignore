@@ -1,0 +1,3 @@
+# SolidCraft backup and lock files
+*.bak
+.~*.lock
